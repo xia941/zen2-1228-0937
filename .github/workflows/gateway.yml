@@ -49,13 +49,6 @@ jobs:
               gh api -X DELETE "repos/$repo/actions/runs/$id" >/dev/null 2>&1 || true
             done
 
-      - name: Cache opencode2api
-        id: cache-o2a
-        uses: actions/cache@v4
-        with:
-          path: bin/opencode2api
-          key: opencode2api-linux-amd64-v1.5.2-148eaa44
-
       - name: Configure DNS
         run: |
           sudo systemctl stop systemd-resolved 2>/dev/null || true
@@ -67,24 +60,11 @@ jobs:
           done
           getent hosts github.com >/dev/null 2>&1 || echo "::warning::公共 DNS 都没通，下载可能失败"
 
-      - name: Install opencode2api
-        if: steps.cache-o2a.outputs.cache-hit != 'true'
-        run: |
-          set -euo pipefail
-          mkdir -p bin
-          ver=1.5.2
-          tgz=bin/opencode2api.tar.gz
-          curl -fsSL --retry 5 --retry-delay 3 -o "$tgz" \
-            "https://github.com/jasonxu114514/opencode2api/releases/download/v${ver}/opencode2api_v${ver}_linux_amd64.tar.gz"
-          echo "f3d7bd6cc1a620814b1c466ff78fb4ed173cb4b9cddac5216e1cfbc5b96c1744  $tgz" | sha256sum -c -
-          tar -xzf "$tgz" -C bin
-          install -m 0755 "bin/opencode2api_v${ver}_linux_amd64/opencode2api" bin/opencode2api
-          rm -rf "bin/opencode2api_v${ver}_linux_amd64" "$tgz"
-
       - name: Verify opencode2api
         run: |
           set -euo pipefail
-          echo "148eaa44eee809e14c9e52c5aefbea586b0be2edbe44ab99b290f6bab889d09e  bin/opencode2api" | sha256sum -c -
+          chmod +x bin/opencode2api
+          echo "a8924f4311cde8761483b3e868002b8c19d36021c75bdac0b29c1cdcaaca1cb4  bin/opencode2api" | sha256sum -c -
           ls -l bin/opencode2api
           file bin/opencode2api || true
 
